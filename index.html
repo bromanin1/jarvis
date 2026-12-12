@@ -106,14 +106,27 @@ setInterval(clock,1000);
 
 function speak(text){
 if(!("speechSynthesis" in window))return;
+
 speechSynthesis.cancel();
+
 let u=new SpeechSynthesisUtterance(text);
+let voices=speechSynthesis.getVoices();
+
+let britishVoices=voices.filter(v =>
+v.lang.toLowerCase().startsWith("en-gb")
+);
+
+let maleVoice=britishVoices.find(v =>
+/male|daniel|george|ryan|arthur/i.test(v.name)
+);
+
+u.voice=maleVoice || britishVoices[0] || null;
 u.lang="en-GB";
-u.rate=.92;
-u.pitch=.9;
+u.rate=0.88;
+u.pitch=0.82;
+
 speechSynthesis.speak(u);
 }
-
 function stopVoice(){
 if("speechSynthesis" in window)speechSynthesis.cancel();
 }
