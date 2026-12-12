@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050b16">
+<title>J.A.R.V.I.S.</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050b16;color:#d9f4ff;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px 10px}
+h1{letter-spacing:8px;color:#68dfff;font-size:32px}
+.sub{color:#7195aa;font-size:11px;letter-spacing:3px}
+.status{color:#5ff0bd;font-size:12px}
+main{max-width:700px;margin:auto;padding:12px}
+.panel{background:#091827;border:1px solid #17455f;border-radius:14px;padding:17px;margin-bottom:15px}
+h2{font-size:14px;letter-spacing:2px;color:#6edfff}
+.orb{width:125px;height:125px;border:2px solid #54dfff;border-radius:50%;margin:15px auto;display:grid;place-items:center;font-size:40px;color:#80eaff;box-shadow:0 0 30px #168dbb,inset 0 0 25px #168dbb;animation:pulse 3s infinite}
+@keyframes pulse{50%{box-shadow:0 0 45px #168dbb,inset 0 0 35px #168dbb}}
+#clock{text-align:center;font-size:27px}
+#date{text-align:center;color:#7195aa;font-size:12px}
+#chat{height:240px;overflow-y:auto;background:#050d18;border-radius:9px;padding:10px;margin:12px 0}
+.msg{padding:10px;margin:8px 0;border-radius:9px;font-size:14px;line-height:1.5}
+.jarvis{background:#10344a}
+.user{background:#155044;margin-left:15%;text-align:right}
+input,button{background:#071321;color:#e4f8ff;border:1px solid #28617b;border-radius:8px;padding:12px;font-size:14px}
+input{width:100%;min-width:0}
+button{cursor:pointer;background:#10354c}
+button:hover{background:#175273}
+.controls{display:flex;gap:8px;margin-top:8px}
+.controls button{flex:1}
+.small{font-size:12px;color:#7899ad;line-height:1.5}
+.item{background:#102538;padding:9px;border-radius:7px;margin:7px 0;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.item button{padding:5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<header>
+<div class="sub">PERSONAL ARTIFICIAL INTELLIGENCE</div>
+<h1>J.A.R.V.I.S.</h1>
+<div class="status">● SYSTEM ONLINE</div>
+</header>
+<main>
+<section class="panel">
+<div class="orb">J</div>
+<div id="clock">--:--:--</div>
+<div id="date"></div>
+<p class="small" style="text-align:center">All systems standing by, sir.</p>
+</section>
+
+<section class="panel">
+<h2>COMMUNICATION</h2>
+<div id="chat" aria-live="polite">
+<div class="msg jarvis">Good day, sir. JARVIS is online. How may I assist you?</div>
+</div>
+<div class="controls">
+<input id="message" placeholder="Enter a command..." onkeydown="if(event.key==='Enter')sendMessage()">
+<button onclick="sendMessage()">SEND</button>
+</div>
+<div class="controls">
+<button onclick="listen()">🎙 SPEAK</button>
+<button onclick="stopVoice()">🔇 STOP</button>
+</div>
+<p class="small">Voice recognition requires browser support and microphone permission.</p>
+</section>
+
+<div class="grid">
+<section class="panel">
+<h2>PERSONAL MEMORY</h2>
+<input id="memoryInput" placeholder="Something to remember...">
+<button style="width:100%;margin-top:8px" onclick="saveMemory()">SAVE MEMORY</button>
+<div id="memories"></div>
+</section>
+<section class="panel">
+<h2>REMINDERS</h2>
+<input id="minutes" type="number" min="1" placeholder="Minutes from now">
+<input id="reminderText" placeholder="Reminder details..." style="margin-top:8px">
+<button style="width:100%;margin-top:8px" onclick="addReminder()">ADD REMINDER</button>
+<div id="reminders"></div>
+</section>
+</div>
+
+<section class="panel">
+<h2>DAILY BRIEFING</h2>
+<p class="small">Your personal system report.</p>
+<button style="width:100%" onclick="briefing()">INITIATE BRIEFING</button>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+
+let memories=JSON.parse(localStorage.getItem("memories")||"[]");
+let reminders=JSON.parse(localStorage.getItem("reminders")||"[]");
+
+function clock(){
+let d=new Date();
+$("clock").textContent=d.toLocaleTimeString();
+$("date").textContent=d.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+}
+clock();
+setInterval(clock,1000);
+
+function speak(text){
+if(!("speechSynthesis" in window))return;
+speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(text);
+u.lang="en-GB";
+u.rate=.92;
+u.pitch=.9;
+speechSynthesis.speak(u);
+}
+
+function stopVoice(){
+if("speechSynthesis" in window)speechSynthesis.cancel();
+}
+
+function addMessage(text,type){
+let div=document.createElement("div");
+div.className="msg "+type;
+div.textContent=text;
+$("chat").appendChild(div);
+$("chat").scrollTop=$("chat").scrollHeight;
+}
+
+function respond(text){
+let t=text.toLowerCase().trim();
+
+if(t.startsWith("remember that ")){
+let fact=text.slice(14).trim();
+memories.push(fact);
+saveData();
+renderMemories();
+return "Certainly, sir. I have saved that information.";
+}
+
+if(t.includes("hello")||t.includes("hi jarvis"))
+return "Good day, sir. How may I assist you?";
+
+if(t.includes("time"))
+return "The time is "+new Date().toLocaleTimeString()+", sir.";
+
+if(t.includes("date")||t.includes("day is it"))
+return "Today is "+new Date().toDateString()+", sir.";
+
+if(t.includes("who are you"))
+return "I am JARVIS, your personal digital assistant. At your service, sir.";
+
+if(t.includes("memory")||t.includes("remember"))
+return memories.length+" memories are currently stored, sir.";
+
+if(t.includes("reminder"))
+return "You currently have "+reminders.length+" reminders, sir.";
+
+if(t.includes("thank"))
+return "You're most welcome, sir.";
+
+if(t.includes("help"))
+return "I can tell you the time, date, save memories, manage reminders and provide a daily briefing, sir.";
+
+if(t.includes("briefing")){
+briefing();
+return "Your briefing has been initiated, sir.";
+}
+
+return "I cannot answer that yet, sir. My basic command system is online, but I do not have a full AI language model connected.";
+}
+
+function sendMessage(){
+let text=$("message").value.trim();
+if(!text)return;
+$("message").value="";
+addMessage(text,"user");
+let answer=respond(text);
+addMessage(answer,"jarvis");
+speak(answer);
+}
+
+function listen(){
+let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!R){
+addMessage("Voice recognition is not supported here. Please type your command, sir.","jarvis");
+return;
+}
+let r=new R();
+r.lang="en-US";
+r.onresult=e=>{
+$("message").value=e.results[0][0].transcript;
+sendMessage();
+};
+r.onerror=()=>addMessage("I could not hear you clearly, sir. Please try again.","jarvis");
+r.start();
+}
+
+function saveData(){
+localStorage.setItem("memories",JSON.stringify(memories));
+localStorage.setItem("reminders",JSON.stringify(reminders));
+}
+
+function saveMemory(){
+let value=$("memoryInput").value.trim();
+if(!value)return;
+memories.push(value);
+$("memoryInput").value="";
+saveData();
+renderMemories();
+speak("Memory saved, sir.");
+}
+
+function renderMemories(){
+$("memories").innerHTML="";
+memories.forEach((m,i)=>{
+let div=document.createElement("div");
+div.className="item";
+let label=document.createElement("span");
+label.textContent=m;
+let btn=document.createElement("button");
+btn.textContent="X";
+btn.onclick=()=>{
+memories.splice(i,1);
+saveData();
+renderMemories();
+};
+div.append(label,btn);
+$("memories").appendChild(div);
+});
+}
+
+function addReminder(){
+let mins=Number($("minutes").value);
+let text=$("reminderText").value.trim();
+if(!Number.isFinite(mins)||mins<=0||!text){
+alert("Enter a positive number of minutes and a reminder.");
+return;
+}
+reminders.push({text:text,due:Date.now()+mins*60000});
+$("minutes").value="";
+$("reminderText").value="";
+saveData();
+renderReminders();
+speak("Reminder set, sir.");
+}
+
+function renderReminders(){
+$("reminders").innerHTML="";
+reminders.forEach((r,i)=>{
+let div=document.createElement("div");
+div.className="item";
+let label=document.createElement("span");
+label.textContent=r.text+" — "+new Date(r.due).toLocaleTimeString();
+let btn=document.createElement("button");
+btn.textContent="X";
+btn.onclick=()=>{
+reminders.splice(i,1);
+saveData();
+renderReminders();
+};
+div.append(label,btn);
+$("reminders").appendChild(div);
+});
+}
+
+function checkReminders(){
+let now=Date.now();
+let due=reminders.filter(r=>r.due<=now);
+due.forEach(r=>{
+let msg="Sir, a reminder: "+r.text;
+addMessage(msg,"jarvis");
+speak(msg);
+});
+if(due.length){
+reminders=reminders.filter(r=>r.due>now);
+saveData();
+renderReminders();
+}
+}
+
+setInterval(checkReminders,5000);
+
+function briefing(){
+let h=new Date().getHours();
+let greeting=h<12?"Good morning":h<18?"Good afternoon":"Good evening";
+let msg=greeting+", sir. Your JARVIS system is online. The current time is "+new Date().toLocaleTimeString()+". You have "+reminders.length+" upcoming reminders and "+memories.length+" saved memories. All available systems are standing by.";
+addMessage(msg,"jarvis");
+speak(msg);
+}
+
+renderMemories();
+renderReminders();
+</script>
+</body>
+</html>
