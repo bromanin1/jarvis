@@ -69,18 +69,35 @@ export default {
       try {
         const body = await request.json();
         const message = typeof body.message === "string" ? body.message.trim() : "";
-        if (!message || message.length > 4000) {
+        const suppliedMessages = Array.isArray(body.messages) ? body.messages : null;
+        const conversation = suppliedMessages
+          ? suppliedMessages.slice(-12).map(item => ({
+              role: item && item.role,
+              content: typeof (item && item.content) === "string" ? item.content.trim() : ""
+            }))
+          : [{ role: "user", content: message }];
+
+        const validConversation = conversation.length > 0 &&
+          conversation.every(item =>
+            (item.role === "user" || item.role === "assistant") &&
+            item.content.length > 0 &&
+            item.content.length <= 4000
+          ) &&
+          conversation[conversation.length - 1].role === "user" &&
+          conversation.reduce((sum, item) => sum + item.content.length, 0) <= 10000;
+
+        if (!validConversation || (message && message.length > 4000)) {
           return new Response(JSON.stringify({
-            error: "Please send a message between 1 and 4000 characters."
+            error: "Please send a valid conversation with up to 12 recent messages."
           }), { status: 400, headers });
         }
 
-        // Privacy by design: only the message typed right now is sent to the model.
-        // Browser memories, reminders, and chat history are never included.
+        // Only recent messages from the active page session are sent for context.
+        // Saved browser memories and reminders are never included or uploaded.
         const result = await env.AI.run(MODEL, {
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
-            { role: "user", content: message }
+            ...conversation
           ],
           max_tokens: 900,
           temperature: 0.5,
