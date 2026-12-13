@@ -7,48 +7,90 @@
 <meta name="theme-color" content="#050b16">
 <title>J.A.R.V.I.S.</title>
 <style>
+:root{--bg:#050914;--panel:rgba(10,22,39,.88);--line:rgba(74,205,255,.2);--cyan:#65e3ff;--blue:#2388ff;--muted:#7894ad;--text:#e5f6ff;--green:#6dffc5}
 *{box-sizing:border-box}
-body{margin:0;background:#050b16;color:#d9f4ff;font-family:Arial,sans-serif}
-header{text-align:center;padding:25px 10px}
-h1{letter-spacing:8px;color:#68dfff;font-size:32px}
-.sub{color:#7195aa;font-size:11px;letter-spacing:3px}
-.status{color:#5ff0bd;font-size:12px}
-main{max-width:700px;margin:auto;padding:12px}
-.panel{background:#091827;border:1px solid #17455f;border-radius:14px;padding:17px;margin-bottom:15px}
-h2{font-size:14px;letter-spacing:2px;color:#6edfff}
-.orb{width:125px;height:125px;border:2px solid #54dfff;border-radius:50%;margin:15px auto;display:grid;place-items:center;font-size:40px;color:#80eaff;box-shadow:0 0 30px #168dbb,inset 0 0 25px #168dbb;animation:pulse 3s infinite}
-@keyframes pulse{50%{box-shadow:0 0 45px #168dbb,inset 0 0 35px #168dbb}}
-#clock{text-align:center;font-size:27px}
-#date{text-align:center;color:#7195aa;font-size:12px}
-#chat{height:240px;overflow-y:auto;background:#050d18;border-radius:9px;padding:10px;margin:12px 0}
-.msg{padding:10px;margin:8px 0;border-radius:9px;font-size:14px;line-height:1.5}
-.jarvis{background:#10344a}
-.user{background:#155044;margin-left:15%;text-align:right}
-input,button{background:#071321;color:#e4f8ff;border:1px solid #28617b;border-radius:8px;padding:12px;font-size:14px}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -15%,rgba(22,105,164,.25),transparent 48%),radial-gradient(circle at 8% 45%,rgba(15,73,115,.13),transparent 28%),linear-gradient(145deg,#050914,#071222 55%,#050a14);background-attachment:fixed;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(rgba(90,190,230,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(90,190,230,.07) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 85%);z-index:0}
+header{position:relative;max-width:1100px;margin:auto;padding:34px 24px 20px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:20px;z-index:1}
+.brand{display:flex;align-items:center;gap:16px}
+.brand-mark{width:48px;height:48px;border:1px solid rgba(101,227,255,.6);border-radius:14px;display:grid;place-items:center;color:var(--cyan);font-size:21px;font-weight:800;letter-spacing:0;box-shadow:0 0 24px rgba(35,136,255,.2),inset 0 0 18px rgba(35,136,255,.12);background:linear-gradient(145deg,rgba(26,92,133,.35),rgba(4,14,27,.8))}
+h1{margin:3px 0 0;letter-spacing:7px;color:#e5f9ff;font-size:25px;font-weight:750;text-shadow:0 0 22px rgba(101,227,255,.28)}
+.sub{color:var(--muted);font-size:9px;letter-spacing:3px;font-weight:700}
+.status{color:var(--green);font-size:10px;letter-spacing:2px;border:1px solid rgba(109,255,197,.22);background:rgba(29,125,95,.1);border-radius:30px;padding:9px 13px;white-space:nowrap}
+main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 24px 42px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{position:relative;min-width:0;background:linear-gradient(145deg,rgba(13,30,50,.94),rgba(7,17,31,.94));border:1px solid var(--line);border-radius:18px;padding:20px; margin:0;box-shadow:0 12px 38px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.025);overflow:hidden}
+.panel:after{content:"";position:absolute;top:0;left:20px;right:20px;height:1px;background:linear-gradient(90deg,transparent,rgba(101,227,255,.5),transparent);pointer-events:none}
+main>.panel:first-child,main>.panel:nth-child(2),main>.panel:last-child{grid-column:1/-1}
+h2{font-size:10px;letter-spacing:2.8px;color:var(--cyan);font-weight:800;margin:0 0 15px;display:flex;align-items:center;gap:9px}
+h2:before{content:"";width:6px;height:6px;border-radius:2px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:180px;gap:20px}
+.hero-core{display:flex;align-items:center;justify-content:center;gap:24px}
+.orb{position:relative;width:126px;height:126px;flex:0 0 126px;border:1px solid rgba(101,227,255,.8);border-radius:50%;display:grid;place-items:center;font-size:39px;font-weight:300;color:#c4f6ff;background:radial-gradient(circle,rgba(35,136,255,.22),rgba(4,18,34,.8) 65%);box-shadow:0 0 28px rgba(35,136,255,.25),inset 0 0 28px rgba(35,136,255,.18);animation:pulse 4s ease-in-out infinite}
+.orb:before,.orb:after{content:"";position:absolute;inset:-9px;border:1px solid rgba(101,227,255,.22);border-radius:50%;transform:rotateX(65deg)}
+.orb:after{inset:-17px;border-color:rgba(35,136,255,.18);transform:rotateY(65deg) rotateX(12deg)}
+@keyframes pulse{50%{box-shadow:0 0 44px rgba(35,136,255,.42),inset 0 0 35px rgba(35,136,255,.25)}}
+.hero-copy .eyebrow{font-size:9px;letter-spacing:2.5px;color:var(--muted);font-weight:700}
+#clock{font-size:clamp(25px,4vw,38px);font-weight:300;letter-spacing:2px;color:#effbff;font-variant-numeric:tabular-nums;margin:6px 0}
+#date{color:var(--muted);font-size:12px}
+.hero-note{margin-top:13px;color:#a4c2d6;font-size:11px;letter-spacing:.5px}
+.system-readout{border-left:1px solid rgba(101,227,255,.22);padding-left:24px}
+.readout-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(101,227,255,.09);font-size:10px;letter-spacing:1px;color:var(--muted)}
+.readout-row strong{color:var(--green);font-size:10px;letter-spacing:1.5px}
+#chat{height:290px;overflow-y:auto;background:rgba(2,9,18,.72);border:1px solid rgba(74,205,255,.12);border-radius:12px;padding:14px;margin:12px 0;scrollbar-color:#245b78 transparent;scrollbar-width:thin}
+.msg{position:relative;max-width:88%;padding:11px 14px;margin:9px 0;border-radius:12px;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.jarvis{background:linear-gradient(120deg,rgba(17,63,89,.8),rgba(11,35,55,.9));border:1px solid rgba(101,227,255,.15);border-top-left-radius:3px;color:#d9f5ff}
+.user{background:linear-gradient(120deg,rgba(17,92,83,.85),rgba(12,60,60,.9));border:1px solid rgba(109,255,197,.14);margin-left:auto;text-align:left;border-top-right-radius:3px;color:#e0fff4}
+input,button{font-family:inherit;background:rgba(4,14,27,.9);color:var(--text);border:1px solid rgba(74,160,202,.3);border-radius:10px;padding:12px 14px;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
 input{width:100%;min-width:0}
-button{cursor:pointer;background:#10354c}
-button:hover{background:#175273}
-.controls{display:flex;gap:8px;margin-top:8px}
-.controls button{flex:1}
-.small{font-size:12px;color:#7899ad;line-height:1.5}
-.item{background:#102538;padding:9px;border-radius:7px;margin:7px 0;font-size:13px;display:flex;justify-content:space-between;gap:8px}
-.item button{padding:5px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:480px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+input:focus{border-color:rgba(101,227,255,.75);box-shadow:0 0 0 3px rgba(101,227,255,.08)}
+input::placeholder{color:#627d94}
+button{cursor:pointer;background:linear-gradient(135deg,rgba(19,75,105,.9),rgba(12,43,67,.95));font-size:10px;letter-spacing:1.3px;font-weight:800}
+button:hover{border-color:rgba(101,227,255,.7);background:linear-gradient(135deg,rgba(27,103,139,.95),rgba(15,57,85,.95));box-shadow:0 0 18px rgba(35,136,255,.14)}
+.controls{display:flex;gap:9px;margin-top:9px}
+.controls button{min-width:105px}
+.controls input{flex:1}
+.small{font-size:11px;color:var(--muted);line-height:1.65}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;grid-column:1/-1;min-width:0}
+.item{background:rgba(10,31,48,.8);border:1px solid rgba(74,205,255,.1);padding:9px 10px;border-radius:9px;margin:7px 0;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+.item span{min-width:0}
+.item button{padding:5px 9px;color:#ff9c9c;border-color:rgba(255,120,120,.2);flex:0 0 auto}
+main>.panel:last-child button{max-width:260px}
+@media(max-width:650px){header{padding:25px 17px 17px}main{padding:0 14px 28px;gap:12px}.panel{padding:16px;border-radius:15px}.hero{grid-template-columns:1fr;gap:16px}.hero-core{gap:20px}.orb{width:104px;height:104px;flex-basis:104px}.system-readout{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;border-left:0;border-top:1px solid rgba(101,227,255,.16);padding:8px 0 0}.readout-row{font-size:9px}.grid{gap:12px}}
+@media(max-width:430px){.brand{gap:11px}.brand-mark{width:40px;height:40px}h1{font-size:21px;letter-spacing:5px}.sub{font-size:8px;letter-spacing:2px}.status{font-size:9px;padding:8px}.grid{grid-template-columns:1fr}.controls button{min-width:75px;padding:11px 9px}.msg{max-width:96%}#chat{height:270px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-<div class="sub">PERSONAL ARTIFICIAL INTELLIGENCE</div>
-<h1>J.A.R.V.I.S.</h1>
+<div class="brand">
+  <div class="brand-mark">J</div>
+  <div>
+    <div class="sub">PERSONAL ARTIFICIAL INTELLIGENCE</div>
+    <h1>J.A.R.V.I.S.</h1>
+  </div>
+</div>
 <div class="status">● SYSTEM ONLINE</div>
 </header>
 <main>
 <section class="panel">
-<div class="orb">J</div>
-<div id="clock">--:--:--</div>
-<div id="date"></div>
-<p class="small" style="text-align:center">All systems standing by, sir.</p>
+<div class="hero">
+  <div class="hero-core">
+    <div class="orb">J</div>
+    <div class="hero-copy">
+      <div class="eyebrow">LOCAL SYSTEM TIME</div>
+      <div id="clock">--:--:--</div>
+      <div id="date"></div>
+      <div class="hero-note">All systems standing by, sir.</div>
+    </div>
+  </div>
+  <div class="system-readout">
+    <div class="readout-row"><span>CORE STATUS</span><strong>ONLINE</strong></div>
+    <div class="readout-row"><span>AI LINK</span><strong>CONNECTED</strong></div>
+    <div class="readout-row"><span>VOICE MODULE</span><strong>STANDBY</strong></div>
+    <div class="readout-row"><span>SECURITY</span><strong>LOCAL DATA</strong></div>
+  </div>
+</div>
 </section>
 
 <section class="panel">
