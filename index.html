@@ -113,17 +113,19 @@ let u=new SpeechSynthesisUtterance(text);
 let voices=speechSynthesis.getVoices();
 
 let britishVoices=voices.filter(v =>
-v.lang.toLowerCase().startsWith("en-gb")
+(v.lang || "").toLowerCase().replace("_","-").startsWith("en-gb")
 );
 
+// Prefer a recognizably British masculine voice when the device provides one.
+// Available voices depend on the browser and operating system.
 let maleVoice=britishVoices.find(v =>
-/male|daniel|george|ryan|arthur/i.test(v.name)
+/daniel|george|arthur|oliver|ryan|male/i.test(v.name)
 );
 
 u.voice=maleVoice || britishVoices[0] || null;
 u.lang="en-GB";
-u.rate=0.88;
-u.pitch=0.82;
+u.rate=0.90;
+u.pitch=0.88;
 
 speechSynthesis.speak(u);
 }
@@ -139,7 +141,19 @@ $("chat").appendChild(div);
 $("chat").scrollTop=$("chat").scrollHeight;
 }
 
-function respond(text){
+async function askJarvisAI(message){
+const response = await fetch("/api/chat", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ message })
+});
+const data = await response.json();
+if (!response.ok) throw new Error(data.error || "AI connection failed");
+if (!data.reply) throw new Error("The AI returned an empty response");
+return data.reply;
+}
+
+async function respond(text){
 let t=text.toLowerCase().trim();
 
 if(t.startsWith("remember that ")){
@@ -179,15 +193,20 @@ briefing();
 return "Your briefing has been initiated, sir.";
 }
 
-return "I cannot answer that yet, sir. My basic command system is online, but I do not have a full AI language model connected.";
+try {
+return await askJarvisAI(text);
+} catch(error) {
+console.error("JARVIS AI connection:", error);
+return "I apologize, sir. My intelligence connection is temporarily unavailable. Please try again shortly.";
+}
 }
 
-function sendMessage(){
+async function sendMessage(){
 let text=$("message").value.trim();
 if(!text)return;
 $("message").value="";
 addMessage(text,"user");
-let answer=respond(text);
+let answer=await respond(text);
 addMessage(answer,"jarvis");
 speak(answer);
 }
@@ -199,7 +218,7 @@ addMessage("Voice recognition is not supported here. Please type your command, s
 return;
 }
 let r=new R();
-r.lang="en-US";
+r.lang="en-GB";
 r.onresult=e=>{
 $("message").value=e.results[0][0].transcript;
 sendMessage();
